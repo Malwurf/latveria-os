@@ -66,7 +66,8 @@ SSH may have a locked Keychain (`Not logged in`); that is Claude's login, not th
 When one Claude profile hits its 5h or 7d limit, hover the agent in the list: a hand-off button appears for an agent
 on this computer that isn't working, when the map has another profile with a `claudeDir`. It opens a popup with the
 other profiles and their limits (`Work · 5h 6% · 7d 27%`, `?` without a snapshot). Choosing one opens a new tab
-`→ Work` in the folder the conversation started in. That tab copies the transcript and its folder of saved tool
+`→ Work` in the folder the conversation started in (for a session that has since moved into a worktree or a
+subfolder of it, that parent folder; the resumed session starts there, so tell it to go back if it should). That tab copies the transcript and its folder of saved tool
 outputs into the other profile's `projects/` (never overwriting anything) and runs
 `claude --resume <id> --fork-session` there, so the conversation goes on under a new id and the old tab stays as it
 was. For the profile whose `claudeDir` is `~/.claude` it unsets `CLAUDE_CONFIG_DIR` (setting it to `~/.claude` makes
@@ -74,7 +75,7 @@ Claude create a stray `~/.claude/.claude.json`); for any other it sets it to `cl
 
 The same `SessionStart` hook labels the terminal with the conversation: `latveria.transcript` (its transcript,
 checked to be `<claudeDir>/projects/<folder>/<uuid>.jsonl` of the session's own profile) and `latveria.cwd` (the
-folder it started in). Both refresh after `/clear`, `/resume` and compaction. Sessions started before that get the
+session's folder when the hook ran). Both refresh after `/clear`, `/resume` and compaction. Sessions started before that get the
 button after a restart or `/resume`.
 
 Limits:

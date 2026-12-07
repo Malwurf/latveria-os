@@ -57,6 +57,17 @@ test("source: the start folder must name the transcript's folder", () => {
   assert.ok(H.source(agent(), labels({ "latveria.cwd": long }), P, HOME));
 });
 
+test("source: a session that moved into a worktree or a subfolder resumes where its transcript belongs", () => {
+  // Claude keeps the transcript under the folder the session started in; the label has the folder it is in now.
+  const deep = `/src/app/.worktrees/${"b".repeat(220)}`; // over 200 characters, under a short start folder
+  for (const cwd of ["/src/app/.worktrees/fix-x", "/src/app/web", "/src/app/web/src", "/src/app/", deep]) {
+    assert.equal(H.source(agent(), labels({ "latveria.cwd": cwd }), P, HOME)?.cwd, "/src/app", cwd);
+  }
+  for (const cwd of ["/src/application", "/src", "/", "/other/src/app"]) {
+    assert.equal(H.source(agent(), labels({ "latveria.cwd": cwd }), P, HOME), null, cwd);
+  }
+});
+
 test("targets: every other profile with a folder", () => {
   assert.deepEqual(H.targets("Personal", [...P, { key: "X", label: "X", dir: null }]).map((p) => p.key), ["Work"]);
 });

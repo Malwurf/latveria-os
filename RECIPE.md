@@ -40,7 +40,8 @@ text/background pair is at least 4.5:1 and no text is smaller than 12 px.
   that agent, dismissing it does nothing. In front, notes are drawn in the window as Herdr draws them.
 - **Hand-off**: hovering a local agent that isn't working shows a button (two-arrows icon) beside the pin when the
   terminal has the conversation labels and the map has another profile. It opens a popup of the other profiles with
-  their 5h/7d limits; choosing one opens a tab `→ <label>` in the conversation's start folder that copies the
+  their 5h/7d limits; choosing one opens a tab `→ <label>` in the conversation's start folder (or, for a session
+  that moved into a worktree or a subfolder, the nearest folder above it that names the transcript's folder) that copies the
   conversation to that profile and resumes it there as a fork. The narrow rail shows no button.
 - **Refresh**: the Agents list and the status bar re-read every 30 s; the status bar also reads a machine at once when
   it becomes ready. The Files panel watches folders locally and refreshes remote ones every 10 s.
@@ -91,7 +92,9 @@ text/background pair is at least 4.5:1 and no text is smaller than 12 px.
   into the target's `projects/<same folder>/`, which may not exist yet. Resume with `--fork-session`, or a hand-back
   overwrites a file the old session still writes to. For the default profile unset `CLAUDE_CONFIG_DIR`; setting it to
   `~/.claude` creates a stray `~/.claude/.claude.json`. Take the folder from the `latveria.cwd` label, not the pane's
-  live folder: resume finds a conversation by the folder it started in.
+  live folder: resume finds a conversation by the folder it started in. The hook labels the session's folder at its
+  last `SessionStart`, so after a compaction inside a worktree (`.worktrees/x`) or a subfolder it is no longer the
+  start folder; walk up from it to the nearest folder whose name matches the transcript's folder.
   Paths are compared as the map writes them (`~` expanded), not resolved: if `CLAUDE_CONFIG_DIR` names the profile's
   folder through a symlink while the map uses the real path (or the other way round), the button does not show.
   Labels outlive Claude in a terminal, so the button also checks that the agent reports `claude-code`.

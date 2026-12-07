@@ -34,6 +34,17 @@ export function isTranscript(path, dir) {
 
 export const targets = (key, profiles) => profiles.filter((p) => p.key !== key && p.dir);
 
+// The folder `claude --resume` finds the transcript from: the label's folder or the nearest one above it that names
+// the transcript's folder. Claude keeps a conversation where it started, and a session that moved into a worktree or
+// a subfolder labels the folder it is in now. Folders over 200 characters are not compared (Claude shortens their
+// names); when none matches, a label over 200 characters is taken as it is, else there is no hand-off.
+function resumeFolder(cwd, slug) {
+  for (let dir = cwd; ; dir = dir.slice(0, dir.lastIndexOf("/")) || "/") {
+    if (dir.length <= 200 && slugOf(dir) === slug) return dir;
+    if (dir === "/") return cwd.length > 200 ? cwd : null;
+  }
+}
+
 // What a hand-off starts from, or null when the row gets no button.
 export function source(agent, labels, profiles, home) {
   // Labels outlive the program, so another agent later in the same terminal must not offer an old conversation.
@@ -42,8 +53,8 @@ export function source(agent, labels, profiles, home) {
   const from = profiles.find((p) => p.key === key);
   if (!from?.dir || !targets(key, profiles).length) return null;
   const at = isTranscript(labels?.[TRANSCRIPT], expand(from.dir, home));
-  const cwd = labels?.[CWD];
-  if (!at || !okPath(cwd) || (cwd.length <= 200 && slugOf(cwd) !== at.slug)) return null;
+  const cwd = at && okPath(labels?.[CWD]) ? resumeFolder(labels[CWD], at.slug) : null;
+  if (!cwd) return null;
   return { key, transcript: labels[TRANSCRIPT], cwd, space: agent.space, ...at };
 }
 
