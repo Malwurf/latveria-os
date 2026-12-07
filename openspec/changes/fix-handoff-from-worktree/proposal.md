@@ -12,8 +12,9 @@ the row gets no button, exactly when the agent needs it.
 ## What Changes
 
 - The hand-off takes as its folder the `latveria.cwd` label or the nearest folder above it whose name (every
-  character but a letter or digit as `-`) is the transcript's folder. No such folder: no button, as before. Folders
-  over 200 characters are still taken as they are.
+  character but a letter or digit as `-`) is the transcript's folder. Folders over 200 characters are not compared
+  (Claude shortens their names). No such folder: no button, as before, except that a label over 200 characters is
+  still taken as it is.
 - The new tab opens in that folder, so `claude --resume` finds the copied transcript. The resumed session starts in
   that folder, not in the worktree; the conversation itself still knows the worktree's path.
 

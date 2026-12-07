@@ -224,6 +224,14 @@ test("the button opens a popup with the hand-off's source", async () => {
   assert.equal(o.height, 40 + 31);
 });
 
+test("an agent that moved into a worktree hands off from the folder its conversation started in", async () => {
+  handReady();
+  fake.terminals[0].labels["latveria.cwd"] = "/src/app/.worktrees/fix-x";
+  const v = await opened();
+  click(buttonOf(hover(v, "t1"), "t1"));
+  assert.deepEqual(fake.overlays.at(-1).props.handoff, SRC);
+});
+
 test("the popup lists the other profiles with their limits, then opens the tab and closes", async () => {
   fake.files[PROFILES] = MAP;
   const now = Math.floor(Date.now() / 1000);

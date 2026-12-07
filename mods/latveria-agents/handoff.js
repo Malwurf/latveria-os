@@ -36,12 +36,12 @@ export const targets = (key, profiles) => profiles.filter((p) => p.key !== key &
 
 // The folder `claude --resume` finds the transcript from: the label's folder or the nearest one above it that names
 // the transcript's folder. Claude keeps a conversation where it started, and a session that moved into a worktree or
-// a subfolder labels the folder it is in now. Null when none does; a folder over 200 characters is taken as it is.
+// a subfolder labels the folder it is in now. Folders over 200 characters are not compared (Claude shortens their
+// names); when none matches, a label over 200 characters is taken as it is, else there is no hand-off.
 function resumeFolder(cwd, slug) {
-  if (cwd.length > 200) return cwd;
   for (let dir = cwd; ; dir = dir.slice(0, dir.lastIndexOf("/")) || "/") {
-    if (slugOf(dir) === slug) return dir;
-    if (dir === "/") return null;
+    if (dir.length <= 200 && slugOf(dir) === slug) return dir;
+    if (dir === "/") return cwd.length > 200 ? cwd : null;
   }
 }
 
