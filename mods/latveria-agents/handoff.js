@@ -1,7 +1,7 @@
-// Hand a local agent's Claude conversation to another profile of this computer. A new tab runs HANDOFF_SH, which
+// Hand an agent's Claude conversation to another profile of the machine it runs on. A new tab there runs HANDOFF_SH, which
 // copies the transcript (and its folder of saved tool outputs) into that profile's projects/ without overwriting
 // and resumes it there as a fork. Values reach the shell only as positional arguments.
-import { LABEL as PROFILE, plainPath } from "./profile.js";
+import { LABEL as PROFILE, machineOf, plainPath } from "./profile.js";
 
 export const TRANSCRIPT = "latveria.transcript";
 export const CWD = "latveria.cwd";
@@ -45,18 +45,22 @@ function resumeFolder(cwd, slug) {
   }
 }
 
-// What a hand-off starts from, or null when the row gets no button.
+// What a hand-off starts from, or null when the row gets no button. `profiles` and `home` are those of the agent's
+// machine; no home (a machine that doesn't allow it, or didn't answer) means no hand-off.
 export function source(agent, labels, profiles, home) {
   // Labels outlive the program, so another agent later in the same terminal must not offer an old conversation.
-  if (!agent || agent.app !== "claude-code" || agent.status === "working" || String(agent.address).includes("/")) return null;
+  if (!agent || agent.app !== "claude-code" || agent.status === "working" || !okPath(home)) return null;
   const key = labels?.[PROFILE];
   const from = profiles.find((p) => p.key === key);
   if (!from?.dir || !targets(key, profiles).length) return null;
   const at = isTranscript(labels?.[TRANSCRIPT], expand(from.dir, home));
   const cwd = at && okPath(labels?.[CWD]) ? resumeFolder(labels[CWD], at.slug) : null;
   if (!cwd) return null;
-  return { key, transcript: labels[TRANSCRIPT], cwd, space: agent.space, ...at };
+  return { key, transcript: labels[TRANSCRIPT], cwd, space: agent.space, machine: machineOf(agent.address), home, ...at };
 }
+
+// Whether the agent stopped on its account's limit ("You've hit your 5-hour limit · resets …").
+export const onLimit = (terminal) => terminal?.status === "error" && /^You've hit your .*\blimit\b/.test(terminal.report?.msg ?? "");
 
 // $1 transcript, $2 target projects/<slug>, $3 uuid, $4 target Claude folder. Never overwrites and deletes nothing.
 // The tool-output folder goes first and the transcript last, so a transcript in the target means a finished copy;

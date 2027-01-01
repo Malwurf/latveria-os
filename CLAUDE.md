@@ -25,7 +25,7 @@ właściciela 17.11.2026). Independent fan tribute, not affiliated with Marvel.
    *test: brak (przegląd).*
 6. **Zdalna maszyna to pełnoprawny przypadek.** Każdy odczyt przekazuje `{on: machine}`, każdy agent
    pokazuje maszynę. *Test: `test/files.test.mjs` (listing, otwarcie folderu, git i odczyt na zdalnej
-   maszynie); `test/agents.test.mjs` (maszyna w każdym wierszu, mapa profili czytana na zdalnej maszynie); `test/status.test.mjs`
+   maszynie); `test/agents.test.mjs` (maszyna w każdym wierszu, mapa profili czytana na zdalnej maszynie, przekazanie rozmowy na maszynie agenta); `test/status.test.mjs`
    (zrzuty limitów czytane na każdej gotowej maszynie).*
 7. **Brak danych nie psuje widoku.** Brak etykiety/zrzutu → „?”, nie błąd. *Test: `test/profile.test.mjs`,
    `test/agents.test.mjs` („?” bez etykiety, zła mapa), `test/hook.test.mjs` (hook zawsze exit 0); `test/quota-snapshot.test.mjs` (skrypt zrzutu zawsze exit 0),

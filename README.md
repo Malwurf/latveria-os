@@ -17,7 +17,7 @@ shows 5h/7d usage limits per profile across machines.
 | M2 | Agents list with profile badge and machine, larger text | done |
 | M3 | 5h/7d usage limits per profile, from every machine, in the status bar | done |
 | Waiting agents | Dock badge, clickable "needs you", macOS banners while Herdr is not in front | done |
-| Hand-off | Continue an agent's conversation on another Claude profile of this computer | done |
+| Hand-off | Continue an agent's conversation on another Claude profile of the same machine, also from another computer | done |
 
 Panel text sizes live in each mod's code, not in the layout, so M0 changes colors only; the
 spaces list and tabs keep Herdr's sizes until their own mods are cloned.
@@ -63,8 +63,8 @@ SSH may have a locked Keychain (`Not logged in`); that is Claude's login, not th
 
 ## Hand off to another account
 
-When one Claude profile hits its 5h or 7d limit, hover the agent in the list: a hand-off button appears for an agent
-on this computer that isn't working, when the map has another profile with a `claudeDir`. It opens a popup with the
+When one Claude profile hits its 5h or 7d limit, its agent's row shows a hand-off button; on any other agent that isn't
+working the button appears on hover. The map needs another profile with a `claudeDir`. The button opens a popup with the
 other profiles and their limits (`Work · 5h 6% · 7d 27%`, `?` without a snapshot). Choosing one opens a new tab
 `→ Work` in the folder the conversation started in (for a session that has since moved into a worktree or a
 subfolder of it, that parent folder; the resumed session starts there, so tell it to go back if it should). That tab copies the transcript and its folder of saved tool
@@ -84,7 +84,17 @@ Limits:
 - Project memory may differ between profiles (each `claudeDir` has its own).
 - The model and permission mode start from the other profile's defaults.
 - The other profile reads the whole conversation again, without cache.
-- Agents on remote machines get no button.
+- If Claude in the old tab is set to continue by itself when the limit resets, press Esc there, or both tabs do the work.
+
+An agent on another machine gets the button only when that machine's own `profiles.json` allows it, next to
+`"profiles"`:
+
+```json
+{ "remoteHandoff": true, "profiles": [ ] }
+```
+
+The conversation then moves between that machine's own profiles: the files stay there and the new tab opens there.
+Without the setting (say, a work laptop) its agents show no button on your other computers.
 
 ## Status bar
 
