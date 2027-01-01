@@ -30,8 +30,8 @@ other profile with a `claudeDir`. For an agent on another machine, that machine'
 - **WHEN** the agent runs on machine `desk`, whose own map has `"remoteHandoff": true` and two profiles
 - **THEN** its row shows the button under the same conditions as a local agent's
 
-#### Scenario: Remote agent on any other machine
-- **WHEN** the agent's machine has no `remoteHandoff`, a value other than `true`, or its map can't be read
+#### Scenario: Remote agent
+- **WHEN** the agent runs on another machine whose map has no `remoteHandoff`, a value other than `true`, or can't be read
 - **THEN** no button is shown, whatever this computer's map says
 
 #### Scenario: Another agent in the same terminal
