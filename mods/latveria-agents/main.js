@@ -4,8 +4,8 @@
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout, machines, exec, readTextFile, home } from "herdr";
-import { parseProfiles, profileOf, machineOf } from "./profile.js";
-import { source, targets, handoffArgv, limits } from "./handoff.js";
+import { parseProfiles, allowsRemoteHandoff, profileOf, machineOf } from "./profile.js";
+import { source, targets, handoffArgv, limits, onLimit } from "./handoff.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -22,13 +22,19 @@ const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
 const LOCAL = () => (window()?.platform === "macos" ? "Mac" : "local");
 
 const MAX_MAP = 65536;
-// At most one byte past the limit crosses the line, so an oversized map is refused without sending it whole.
-const MAP_SH = `head -c ${MAX_MAP + 1} "$HOME/.config/latveria/profiles.json"`;
-// A machine's profile map. Here: read from home. Elsewhere: through that machine's shell, where ~ is its own home.
+// That machine's home on the first line, then the map. At most one byte past the limit crosses the line, so an
+// oversized map is refused without sending it whole.
+const MAP_SH = `printf '%s\\n' "$HOME"; head -c ${MAX_MAP + 1} "$HOME/.config/latveria/profiles.json"`;
+// A machine's profiles, and its home when its conversations may be handed off from here. Here: the map is read from
+// home. Elsewhere: through that machine's shell, where ~ is its own home, and only its own map can allow a hand-off.
 async function profilesOn(on) {
-  if (!on) return parseProfiles((await readTextFile(`${home()}/.config/latveria/profiles.json`).catch(() => null)) ?? "");
+  if (!on) return { profiles: parseProfiles((await readTextFile(`${home()}/.config/latveria/profiles.json`).catch(() => null)) ?? ""), home: home() };
   const r = await exec("sh", ["-c", MAP_SH], { on, timeout: 5000 }).catch(() => null);
-  return r?.code === 0 && typeof r.stdout === "string" && r.stdout.length <= MAX_MAP ? parseProfiles(r.stdout) : [];
+  const out = r?.code === 0 && typeof r.stdout === "string" ? r.stdout : "";
+  const end = out.indexOf("\n");
+  const map = out.slice(end + 1);
+  if (end < 0 || map.length > MAX_MAP) return { profiles: [], home: null };
+  return { profiles: parseProfiles(map), home: allowsRemoteHandoff(map) ? out.slice(0, end) : null };
 }
 
 // To the rail (on macOS wide enough for the traffic lights), or back to the width it had.
@@ -107,6 +113,8 @@ export default class Agents extends View {
     this.migratingPins = new Set();
     // Each machine's profiles (null: this one).
     this.profiles = new Map();
+    // The home of each machine whose conversations may be handed off from here.
+    this.homes = new Map();
     this.loadProfiles(cx);
     cx.timer.every(30000, (cx) => {
       this.loadProfiles(cx);
@@ -118,9 +126,12 @@ export default class Agents extends View {
   loadProfiles(cx) {
     const on = [null, ...machines().filter((m) => m.name && m.layout === "ready").map((m) => m.name)];
     cx.spawn(async (cx) => {
-      const next = new Map(await Promise.all(on.map(async (m) => [m, await profilesOn(m)])));
-      if (JSON.stringify([...next]) === JSON.stringify([...this.profiles])) return;
-      this.profiles = next;
+      const read = await Promise.all(on.map(async (m) => [m, await profilesOn(m)]));
+      const profiles = new Map(read.map(([m, r]) => [m, r.profiles]));
+      const homes = new Map(read.map(([m, r]) => [m, r.home]));
+      if (JSON.stringify([...profiles, ...homes]) === JSON.stringify([...this.profiles, ...this.homes])) return;
+      this.profiles = profiles;
+      this.homes = homes;
       cx.notify();
     });
   }
@@ -196,15 +207,16 @@ export default class Agents extends View {
         .when(s.id === on, (el) => el.child(svg("mods/workspace-chrome/check.svg").size(14).flex_none().text_color(t.foreground)))));
   }
 
-  // The hand-off popup: the profiles the row offered (its height was sized for them) and their limits from local
-  // snapshots.
+  // The hand-off popup: the profiles the row offered (its height was sized for them) and their limits from
+  // the snapshots on the agent's machine.
   loadTargets(cx) {
     this.targets = [];
     cx.spawn(async (cx) => {
       const offered = Array.isArray(props().targets) ? props().targets : [];
+      const { machine: on, home: dir } = props().handoff;
       const now = Math.floor(Date.now() / 1000);
       this.targets = await Promise.all(offered.map(async (p) => ({ ...p,
-        limits: limits(await readTextFile(`${home()}/.cache/latveria/quota-${p.key}.json`).catch(() => null), now) })));
+        limits: limits(await readTextFile(`${dir}/.cache/latveria/quota-${p.key}.json`, { on }).catch(() => null), now) })));
       cx.notify();
     });
   }
@@ -218,7 +230,7 @@ export default class Agents extends View {
         .h(31).px(8).gap(9).rounded(7).items_center().text_color(t.foreground)
         .hover((el) => el.bg(t.hover))
         .on_click(() => {
-          const argv = handoffArgv(src, p, home());
+          const argv = handoffArgv(src, p, src.home);
           if (argv) run("tab.new", { space: src.space, folder: src.cwd, name: `\u2192 ${p.label}`, argv });
           closeOverlay(props().overlay);
         })
@@ -378,7 +390,9 @@ export default class Agents extends View {
       const more = detail.get(a.address);
       // An agent on another machine (`vps/t7`) says which.
       const machine = machineOf(a.address);
-      const profile = profileOf(terminalByAddress.get(a.address), this.profiles.get(machine) ?? []);
+      const terminal = terminalByAddress.get(a.address);
+      const known = this.profiles.get(machine) ?? [];
+      const profile = profileOf(terminal, known);
       const where = `${profile.label} \u00b7 ${machine ?? LOCAL()}`;
       if (collapsed) {
         return h_flex()
@@ -414,21 +428,21 @@ export default class Agents extends View {
           cx.notify();
         })
         .child(svg(`mods/workspace-chrome/${isPinned ? "pin-off" : "pin"}.svg`).size(13));
-      // Continue this conversation on another profile of this computer (an agent stuck on a limit).
-      const local = this.profiles.get(null) ?? [];
-      const hand = this.hovered === a.address ? source(a, terminalByAddress.get(a.address)?.labels, local, home()) : null;
+      // Continue this conversation on another profile of its machine: on hover, and always once it stopped on a limit.
+      const limited = onLimit(terminal);
+      const hand = limited || this.hovered === a.address ? source(a, terminal?.labels, known, this.homes.get(machine)) : null;
       const handBtn = hand && div()
         .id(`handoff-${a.address}`)
         .flex_none()
         .p(2)
         .rounded(4)
-        .text_color(t.dim)
+        .text_color(limited ? t.foreground : t.dim)
         .cursor_pointer()
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
         .tooltip("Continue on another account")
         .on_click((_e, cx) => {
           cx.stop_propagation();
-          const offer = targets(hand.key, local);
+          const offer = targets(hand.key, known);
           openOverlay({ mod: "latveria-agents", kind: "popup", width: 260, height: 40 + 31 * offer.length, props: { handoff: hand, targets: offer } });
         })
         .child(svg("mods/workspace-chrome/git-compare.svg").size(13));
@@ -464,7 +478,8 @@ export default class Agents extends View {
           .child(h_flex().flex_1().min_w(0).gap(5).items_center()
             .child(div().min_w(0).max_w(200).truncate().text_color(idle ? t.muted : t.foreground).child(name)))
           .when(subs.length > 0, el => el.child(fold(a, subs)))
-          .when(this.hovered === a.address, el => el.when(Boolean(handBtn), (e) => e.child(handBtn)).child(pin))
+          .when(Boolean(handBtn), el => el.child(handBtn))
+          .when(this.hovered === a.address, el => el.child(pin))
           .when(this.hovered !== a.address && Boolean(when), el => el.child(div().flex_none().text_size(12).text_color(t.dim).child(duration(now - when))))
           .child(this.status(t, a, byPriority && !isPinned)))
         // Under the name, past the icon: profile, machine, then the detail.

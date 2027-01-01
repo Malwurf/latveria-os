@@ -38,9 +38,10 @@ text/background pair is at least 4.5:1 and no text is smaller than 12 px.
 - **Waiting agents**: clicking `N needs you` shows the agent that has waited longest. While Herdr's window is not in
   front, each note Herdr posts (needs you, finished, …) becomes a macOS banner; clicking it brings Herdr forward on
   that agent, dismissing it does nothing. In front, notes are drawn in the window as Herdr draws them.
-- **Hand-off**: hovering a local agent that isn't working shows a button (two-arrows icon) beside the pin when the
-  terminal has the conversation labels and the map has another profile. It opens a popup of the other profiles with
-  their 5h/7d limits; choosing one opens a tab `→ <label>` in the conversation's start folder (or, for a session
+- **Hand-off**: hovering an agent that isn't working shows a button (two-arrows icon) beside the pin when the
+  terminal has the conversation labels and its machine's map has another profile; an agent stopped on a limit shows it
+  without hover. On another machine only when that machine's map has `"remoteHandoff": true`. It opens a popup of that
+  machine's other profiles with their 5h/7d limits; choosing one opens a tab `→ <label>` in the conversation's start folder (or, for a session
   that moved into a worktree or a subfolder, the nearest folder above it that names the transcript's folder) that copies the
   conversation to that profile and resumes it there as a fork. The narrow rail shows no button.
 - **Refresh**: the Agents list and the status bar re-read every 30 s; the status bar also reads a machine at once when

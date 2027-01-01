@@ -5,7 +5,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// A hand-off: a local agent's conversation continued on another Claude profile of this computer.
+// A hand-off: an agent's conversation continued on another Claude profile of the machine it runs on.
 const H = await import("../mods/latveria-agents/handoff.js");
 
 const HOME = "/home/test";
@@ -32,18 +32,36 @@ test("isTranscript: projects/<slug>/<uuid>.jsonl under the folder, nothing else"
 });
 
 test("source: a local agent that isn't working, with labels and another profile", () => {
-  assert.deepEqual(H.source(agent(), labels(), P, HOME), { key: "Personal", transcript: T, cwd: "/src/app", space: "s1", slug: "-src-app", id: ID });
+  assert.deepEqual(H.source(agent(), labels(), P, HOME), { key: "Personal", transcript: T, cwd: "/src/app", space: "s1", machine: null, home: HOME, slug: "-src-app", id: ID });
   for (const status of ["blocked", "done", "idle"]) assert.ok(H.source(agent({ status }), labels(), P, HOME), status);
 });
 
-test("source: no button for working, remote, missing labels, one profile, unknown profile, bad folder", () => {
+test("source: no button for working, missing labels, one profile, unknown profile, bad folder", () => {
   assert.equal(H.source(agent({ status: "working" }), labels(), P, HOME), null);
-  assert.equal(H.source(agent({ address: "laptop/t1" }), labels(), P, HOME), null);
   assert.equal(H.source(agent(), labels({ "latveria.transcript": undefined }), P, HOME), null);
   assert.equal(H.source(agent(), labels({ "latveria.cwd": "src" }), P, HOME), null);
   assert.equal(H.source(agent(), labels(), [P[0]], HOME), null);
   assert.equal(H.source(agent(), labels({ "latveria.profile": "Other" }), P, HOME), null);
   assert.equal(H.source(agent(), labels(), [P[0], { ...P[1], dir: null }], HOME), null);
+});
+
+test("source: an agent on another machine, with that machine's home; none without a usable home", () => {
+  const far = agent({ address: "desk/t1", space: "desk/s1" });
+  const src = H.source(far, labels(), P, HOME);
+  assert.equal(src.machine, "desk");
+  assert.equal(src.space, "desk/s1");
+  assert.equal(src.home, HOME);
+  for (const home of [undefined, null, "", "srv/x", "/srv/x\ny"]) assert.equal(H.source(far, labels(), P, home), null, String(home));
+});
+
+test("onLimit: only an agent that stopped with Claude's limit message", () => {
+  const at = (msg, status = "error") => H.onLimit({ status, report: { state: status, msg } });
+  for (const msg of ["You've hit your 5-hour limit · resets 7:20pm (Europe/Paris)", "You've hit your weekly limit · resets Dec 3 at 9am (Europe/Paris) · out of usage credits"]) {
+    assert.equal(at(msg), true, msg);
+    assert.equal(at(msg, "working"), false, "goes on after the reset");
+  }
+  for (const msg of ["API Error: 500", "Context limit reached", "", null, 7]) assert.equal(at(msg), false, String(msg));
+  for (const terminal of [undefined, null, {}, { status: "error" }, { status: "error", report: "x" }]) assert.equal(H.onLimit(terminal), false);
 });
 
 test("source: no button once another agent runs in the terminal (labels outlive Claude)", () => {

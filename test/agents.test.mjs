@@ -101,6 +101,8 @@ test("on the narrow rail a row has no badge, but its tooltip names profile and m
 });
 
 const PROFILES = "/home/test/.config/latveria/profiles.json";
+// What a remote machine's shell prints: its home, then its map.
+const far = (map, home = "/srv/desk") => `${home}\n${map}`;
 const REMOTE = JSON.stringify({ profiles: [{ key: "Work", label: "Work", color: "#6ea8fe" }] });
 
 test("this machine's profiles come from its own map", async () => {
@@ -115,18 +117,18 @@ test("this machine's profiles come from its own map", async () => {
 test("a ready remote machine's map is read through its shell; others are left alone", async () => {
   labelAs("laptop/t2", "Work");
   fake.machines = [{ name: "laptop", layout: "ready" }, { name: "vps", layout: "unavailable" }, { name: null, layout: "ready" }];
-  fake.exec = () => ({ stdout: REMOTE });
+  fake.exec = () => ({ stdout: far(REMOTE) });
   const v = await opened();
   assert.ok(has(dotOf(rowOf(v.render(cx), "laptop/t2")), "bg", "#6ea8fe"));
   assert.equal(fake.execs.length, 1);
   assert.equal(fake.execs[0].cmd, "sh");
   assert.equal(fake.execs[0].options.on, "laptop");
-  // The machine sends at most one byte past the limit, not the whole file.
-  assert.match(fake.execs[0].args[1], /^head -c 65537 /);
+  // The machine sends its home and at most one byte of the map past the limit, not the whole file.
+  assert.match(fake.execs[0].args[1], /^printf .*"\$HOME".*; head -c 65537 /);
 });
 
 test("a remote map that fails, errs or is too big gives the bare key, never an error", async () => {
-  const fails = [() => { throw new Error("unreachable"); }, () => ({ code: 1, stdout: REMOTE }), () => ({ stdout: REMOTE + " ".repeat(65536) })];
+  const fails = [() => { throw new Error("unreachable"); }, () => ({ code: 1, stdout: far(REMOTE) }), () => ({ stdout: far(REMOTE + " ".repeat(65536)) }), () => ({ stdout: "" })];
   for (const exec of fails) {
     resetFake();
     fake.spaces = [{ id: "s1", name: "GEM", tabs: [] }];
@@ -176,10 +178,10 @@ for (const sort of ["priority", "grouped"]) {
   });
 }
 
-// Hand-off: continue a local agent's conversation on another profile of this computer.
+// Hand-off: continue an agent's conversation on another profile of the machine it runs on.
 const HID = "0f1e2d3c-4b5a-4968-8778-a1b2c3d4e5f6";
 const TR = `/home/test/.claude/projects/-src-app/${HID}.jsonl`;
-const SRC = { key: "Personal", transcript: TR, cwd: "/src/app", space: "s1", slug: "-src-app", id: HID };
+const SRC = { key: "Personal", transcript: TR, cwd: "/src/app", space: "s1", machine: null, home: "/home/test", slug: "-src-app", id: HID };
 const handReady = (address = "t1", status = "done") => {
   fake.agents = [agent(address, status)];
   fake.terminals = [{ address, state: "live", labels: { [LABEL]: "Personal", "latveria.transcript": TR, "latveria.cwd": "/src/app" } }];
@@ -196,14 +198,69 @@ test("hand-off button on a hovered local agent that isn't working", async () => 
   assert.ok(buttonOf(hover(v, "t1"), "t1"));
 });
 
-test("no hand-off button for working, remote, or unlabelled agents", async () => {
+test("no hand-off button for working or unlabelled agents", async () => {
   handReady("t1", "working");
   assert.ok(!buttonOf(hover(await opened(), "t1"), "t1"));
-  handReady("laptop/t2", "done");
-  assert.ok(!buttonOf(hover(await opened(), "laptop/t2"), "laptop/t2"));
   handReady();
   delete fake.terminals[0].labels["latveria.cwd"];
   assert.ok(!buttonOf(hover(await opened(), "t1"), "t1"));
+});
+
+// An agent on `desk`, whose own map may let other computers hand its conversations off.
+const DTR = `/srv/desk/.claude/projects/-src-app/${HID}.jsonl`;
+const DSRC = { ...SRC, transcript: DTR, space: "desk/s1", machine: "desk", home: "/srv/desk" };
+const deskReady = (map) => {
+  handReady("desk/t2", "done");
+  fake.agents[0].space = "desk/s1";
+  fake.terminals[0].labels["latveria.transcript"] = DTR;
+  fake.machines = [{ name: "desk", layout: "ready" }];
+  fake.exec = () => ({ stdout: far(JSON.stringify(map)) });
+};
+const ALLOW = { ...JSON.parse(MAP), remoteHandoff: true };
+
+test("a remote agent gets the button only when its machine's map allows it", async () => {
+  deskReady(ALLOW);
+  assert.ok(buttonOf(hover(await opened(), "desk/t2"), "desk/t2"));
+  for (const remoteHandoff of [undefined, false, "true", 1]) {
+    deskReady({ ...ALLOW, remoteHandoff });
+    assert.ok(!buttonOf(hover(await opened(), "desk/t2"), "desk/t2"), String(remoteHandoff));
+  }
+});
+
+test("this computer's own setting lets no other machine's agents through", async () => {
+  deskReady(JSON.parse(MAP));
+  fake.files[PROFILES] = JSON.stringify(ALLOW);
+  assert.ok(!buttonOf(hover(await opened(), "desk/t2"), "desk/t2"));
+});
+
+test("a remote agent's popup offers its machine's profiles, not this computer's", async () => {
+  deskReady({ ...ALLOW, profiles: [ALLOW.profiles[0], { key: "Desk", label: "Desk", claudeDir: "~/.claude-desk" }] });
+  const v = await opened();
+  click(buttonOf(hover(v, "desk/t2"), "desk/t2"));
+  assert.deepEqual(fake.overlays.at(-1).props.handoff, DSRC);
+  assert.deepEqual(fake.overlays.at(-1).props.targets.map((p) => p.key), ["Desk"]);
+});
+
+test("a remote hand-off reads limits and opens the tab on the agent's machine", async () => {
+  fake.props = { handoff: DSRC, targets: parseProfiles(MAP).filter((p) => p.key === "Work"), overlay: "o9" };
+  const tree = (await opened()).render(cx);
+  assert.deepEqual(fake.reads, [{ path: "/srv/desk/.cache/latveria/quota-Work.json", options: { on: "desk" } }]);
+  click(nodes(tree).find((n) => has(n, "id", "handoff-to-Work")));
+  const [, args] = fake.runs.at(-1);
+  assert.equal(args.space, "desk/s1");
+  assert.deepEqual(args.argv.slice(4), [DTR, "/srv/desk/.claude-work/projects/-src-app", HID, "/srv/desk/.claude-work"]);
+});
+
+test("an agent stopped on a limit shows the button without hover", async () => {
+  const limited = { status: "error", report: { state: "error", msg: "You've hit your 5-hour limit · resets 7:20pm (Europe/Paris)" } };
+  handReady("t1", "blocked");
+  Object.assign(fake.terminals[0], limited);
+  assert.ok(buttonOf((await opened()).render(cx), "t1"));
+  deskReady(ALLOW);
+  Object.assign(fake.terminals[0], limited);
+  assert.ok(buttonOf((await opened()).render(cx), "desk/t2"));
+  handReady("t1", "blocked"); // waits for a permission
+  assert.ok(!buttonOf((await opened()).render(cx), "t1"));
 });
 
 test("the narrow rail shows no hand-off button", async () => {

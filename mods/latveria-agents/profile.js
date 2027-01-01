@@ -27,6 +27,12 @@ export function parseProfiles(text) {
   }));
 }
 
+// Whether a machine lets Herdr on another computer hand its conversations off: only its own map can say so, so a
+// machine whose conversations must stay where they are needs no setting.
+export function allowsRemoteHandoff(text) {
+  try { return JSON.parse(text)?.remoteHandoff === true; } catch { return false; }
+}
+
 export function profileOf(terminal, profiles) {
   const key = terminal?.labels?.[LABEL];
   if (!isKey(key)) return UNKNOWN;
