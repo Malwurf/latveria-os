@@ -6,4 +6,5 @@
 - [x] 1.3 `main.js`: the map command also prints the machine's home; button, popup and tab use the agent's machine
 - [x] 1.4 README, RECIPE, CLAUDE.md
 - [x] 1.5 Gate: `npm run lint`, `npm test`, `npm run privacy`
-- [ ] 1.6 Live: from a laptop window, the button on a desktop's agent stopped on a limit, popup with limits, new tab
+- [x] 1.6 Live: from a laptop window, both of a desktop's agents stopped on a limit show the button; a harmless tab
+      opened with the same `tab.new` ran on the desktop. Not tried live: the click and the popup (they would move a session)

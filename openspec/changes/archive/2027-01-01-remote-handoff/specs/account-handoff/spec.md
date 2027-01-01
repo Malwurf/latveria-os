@@ -5,10 +5,10 @@ The agents list SHALL show a hand-off button on an agent row while the pointer i
 once the agent stopped on its account's limit (status `error` with Claude's "You've hit your … limit" message), when:
 the agent reports itself as Claude Code (`app` `claude-code`); its status is not `working`; its terminal has valid
 `latveria.profile`, `latveria.transcript` and `latveria.cwd` labels; the profile is in the map of the agent's machine
-with a `claudeDir` whose `projects/` holds the transcript; the start folder names the transcript's folder (every
+with a `claudeDir` whose `projects/` holds the transcript; the `latveria.cwd` folder or a folder above it names the transcript's folder (every
 character but a letter or digit as `-`; folders over 200 characters are not compared); and that map has at least one
 other profile with a `claudeDir`. For an agent on another machine, that machine's own map SHALL also have
-`"remoteHandoff": true`. The narrow rail shows no button.
+`"remoteHandoff": true`. On an agent stopped on a limit the button is in the foreground text color. The narrow rail shows no button.
 
 #### Scenario: Agent waiting on a limit
 - **WHEN** a local agent labelled `Personal` with both conversation labels is `done` and the map has `Personal` and `Work`
@@ -16,6 +16,14 @@ other profile with a `claudeDir`. For an agent on another machine, that machine'
 
 #### Scenario: Working agent
 - **WHEN** the agent's status is `working`
+- **THEN** no button is shown
+
+#### Scenario: Session moved into a worktree
+- **WHEN** the transcript is in `projects/-src-app/` and `latveria.cwd` is `/src/app/.worktrees/fix-x` or `/src/app/web`
+- **THEN** its row shows the hand-off button on hover, and its hand-off uses `/src/app` as the conversation's folder
+
+#### Scenario: Folder unrelated to the transcript
+- **WHEN** the transcript is in `projects/-src-app/` and `latveria.cwd` is `/src/application`, `/src` or `/other/src/app`
 - **THEN** no button is shown
 
 #### Scenario: Agent stopped on a limit
@@ -61,7 +69,8 @@ profile is chosen.
 - **THEN** the popup lists `desk`'s other profiles with the limits from `desk`'s snapshots
 
 ### Requirement: Hand-off opens the conversation on the chosen profile
-Choosing a profile SHALL open a new tab named `→ <label>`, in the agent's space and so on its machine, in the conversation's start folder (`latveria.cwd`) that
+Choosing a profile SHALL open a new tab named `→ <label>`, in the agent's space and so on its machine, in the conversation's folder (the
+`latveria.cwd` folder, or the nearest folder above it that names the transcript's folder) that
 runs a fixed `sh` script with the values only as positional arguments. The script SHALL find `claude` before it
 copies anything, create the target `projects/<slug>/` folder, copy the `<uuid>/` folder and then the transcript
 there without overwriting or deleting anything, stop with a message when the target already holds a different
@@ -100,4 +109,8 @@ as they were.
 
 #### Scenario: Agent on another machine
 - **WHEN** a conversation on machine `desk` is handed off from this computer
-- **THEN** the tab opens in the agent's space on `desk`, and every path in the script is under `desk`'s home
+- **THEN** the tab opens in the agent's space on `desk`, and `~` in `desk`'s map means `desk`'s home
+
+#### Scenario: Hand-off from a worktree
+- **WHEN** the agent's `latveria.cwd` is `/src/app/.worktrees/fix-x` and its transcript is in `projects/-src-app/`
+- **THEN** the new tab opens in `/src/app`

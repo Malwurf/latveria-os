@@ -1,18 +1,21 @@
 # account-handoff Specification
 
 ## Purpose
-Continuing a local agent's Claude conversation on another Claude profile of the same computer when the first one
+Continuing an agent's Claude conversation on another Claude profile of the machine it runs on when the first one
 hits its limit: a button on the agent's row, a popup with the other profiles' limits, and a new tab that copies the
 conversation to the chosen profile and resumes it there as a fork, without overwriting anything.
 
 ## Requirements
 
 ### Requirement: Hand-off button on an agent row
-The agents list SHALL show a hand-off button on an agent row while the pointer is over it when the agent is on this
-computer, it reports itself as Claude Code (`app` `claude-code`), its status is not `working`, its terminal has valid `latveria.profile`, `latveria.transcript` and
-`latveria.cwd` labels, the profile is in this computer's map with a `claudeDir` whose `projects/` holds the
-transcript, the start folder names the transcript's folder (every character but a letter or digit as `-`;
-folders over 200 characters are not compared), and the map has at least one other profile with a `claudeDir`. The narrow rail shows no button.
+The agents list SHALL show a hand-off button on an agent row while the pointer is over it, and without the pointer
+once the agent stopped on its account's limit (status `error` with Claude's "You've hit your … limit" message), when:
+the agent reports itself as Claude Code (`app` `claude-code`); its status is not `working`; its terminal has valid
+`latveria.profile`, `latveria.transcript` and `latveria.cwd` labels; the profile is in the map of the agent's machine
+with a `claudeDir` whose `projects/` holds the transcript; the `latveria.cwd` folder or a folder above it names the transcript's folder (every
+character but a letter or digit as `-`; folders over 200 characters are not compared); and that map has at least one
+other profile with a `claudeDir`. For an agent on another machine, that machine's own map SHALL also have
+`"remoteHandoff": true`. On an agent stopped on a limit the button is in the foreground text color. The narrow rail shows no button.
 
 #### Scenario: Agent waiting on a limit
 - **WHEN** a local agent labelled `Personal` with both conversation labels is `done` and the map has `Personal` and `Work`
@@ -22,9 +25,29 @@ folders over 200 characters are not compared), and the map has at least one othe
 - **WHEN** the agent's status is `working`
 - **THEN** no button is shown
 
-#### Scenario: Remote agent
-- **WHEN** the agent runs on another machine
+#### Scenario: Session moved into a worktree
+- **WHEN** the transcript is in `projects/-src-app/` and `latveria.cwd` is `/src/app/.worktrees/fix-x` or `/src/app/web`
+- **THEN** its row shows the hand-off button on hover, and its hand-off uses `/src/app` as the conversation's folder
+
+#### Scenario: Folder unrelated to the transcript
+- **WHEN** the transcript is in `projects/-src-app/` and `latveria.cwd` is `/src/application`, `/src` or `/other/src/app`
 - **THEN** no button is shown
+
+#### Scenario: Agent stopped on a limit
+- **WHEN** an agent's report is an error with the message "You've hit your 5-hour limit · resets 7:20pm"
+- **THEN** its row shows the button without hover
+
+#### Scenario: Agent waiting for a permission
+- **WHEN** an agent is blocked on a permission question and the pointer is elsewhere
+- **THEN** its row shows no button
+
+#### Scenario: Remote agent on a machine that allows it
+- **WHEN** the agent runs on machine `desk`, whose own map has `"remoteHandoff": true` and two profiles
+- **THEN** its row shows the button under the same conditions as a local agent's
+
+#### Scenario: Remote agent
+- **WHEN** the agent runs on another machine whose map has no `remoteHandoff`, a value other than `true`, or can't be read
+- **THEN** no button is shown, whatever this computer's map says
 
 #### Scenario: Another agent in the same terminal
 - **WHEN** the terminal still has the labels of an earlier Claude session but now runs another agent
@@ -35,9 +58,9 @@ folders over 200 characters are not compared), and the map has at least one othe
 - **THEN** no button is shown
 
 ### Requirement: Popup with the target profiles and their limits
-Clicking the button SHALL open a popup listing every other profile of the map that has a `claudeDir`, sized for them,
+Clicking the button SHALL open a popup listing every other profile of the agent's machine that has a `claudeDir`, sized for them,
 with its 5h and 7d percentages from
-this computer's snapshot; a profile without a readable snapshot SHALL show `?`. Nothing SHALL happen until a
+that machine's snapshot; a profile without a readable snapshot SHALL show `?`. Nothing SHALL happen until a
 profile is chosen.
 
 #### Scenario: Targets with limits
@@ -48,8 +71,13 @@ profile is chosen.
 - **WHEN** a target profile has no readable snapshot
 - **THEN** its line shows `?` for the limits
 
+#### Scenario: Agent on another machine
+- **WHEN** the button is clicked on an agent of machine `desk`
+- **THEN** the popup lists `desk`'s other profiles with the limits from `desk`'s snapshots
+
 ### Requirement: Hand-off opens the conversation on the chosen profile
-Choosing a profile SHALL open a new tab named `→ <label>` in the conversation's start folder (`latveria.cwd`) that
+Choosing a profile SHALL open a new tab named `→ <label>`, in the agent's space and so on its machine, in the conversation's folder (the
+`latveria.cwd` folder, or the nearest folder above it that names the transcript's folder) that
 runs a fixed `sh` script with the values only as positional arguments. The script SHALL find `claude` before it
 copies anything, create the target `projects/<slug>/` folder, copy the `<uuid>/` folder and then the transcript
 there without overwriting or deleting anything, stop with a message when the target already holds a different
@@ -85,3 +113,11 @@ as they were.
 #### Scenario: Claude not on PATH
 - **WHEN** the new terminal's `PATH` lacks `claude`
 - **THEN** the script runs `$HOME/.local/bin/claude`; without it there either, it copies nothing, prints an error in the new tab and the old tab is untouched
+
+#### Scenario: Agent on another machine
+- **WHEN** a conversation on machine `desk` is handed off from this computer
+- **THEN** the tab opens in the agent's space on `desk`, and `~` in `desk`'s map means `desk`'s home
+
+#### Scenario: Hand-off from a worktree
+- **WHEN** the agent's `latveria.cwd` is `/src/app/.worktrees/fix-x` and its transcript is in `projects/-src-app/`
+- **THEN** the new tab opens in `/src/app`

@@ -60,7 +60,7 @@ export function source(agent, labels, profiles, home) {
 }
 
 // Whether the agent stopped on its account's limit ("You've hit your 5-hour limit · resets …").
-export const onLimit = (terminal) => terminal?.status === "error" && /\bhit your\b.*\blimit\b/i.test(terminal.report?.msg ?? "");
+export const onLimit = (terminal) => terminal?.status === "error" && /^You've hit your .*\blimit\b/.test(terminal.report?.msg ?? "");
 
 // $1 transcript, $2 target projects/<slug>, $3 uuid, $4 target Claude folder. Never overwrites and deletes nothing.
 // The tool-output folder goes first and the transcript last, so a transcript in the target means a finished copy;

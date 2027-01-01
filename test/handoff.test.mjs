@@ -60,7 +60,7 @@ test("onLimit: only an agent that stopped with Claude's limit message", () => {
     assert.equal(at(msg), true, msg);
     assert.equal(at(msg, "working"), false, "goes on after the reset");
   }
-  for (const msg of ["API Error: 500", "Context limit reached", "", null, 7]) assert.equal(at(msg), false, String(msg));
+  for (const msg of ["API Error: 500", "Context limit reached", "Tool failed: hit your rate limit", "", null, 7]) assert.equal(at(msg), false, String(msg));
   for (const terminal of [undefined, null, {}, { status: "error" }, { status: "error", report: "x" }]) assert.equal(H.onLimit(terminal), false);
 });
 
