@@ -49,6 +49,25 @@ logiki: najpierw czerwony test, potem kod. „Done” = exit 0 każdej komendy b
 Komenda, która się nie uruchomiła, nie jest zielona. Testy na atrapach nie łapią zmian API Herdra
 po aktualizacji — dlatego dodatkowo `herdr-app check` + `herdr-app status` przed zamknięciem etapu.
 
+## Verify, security, merging
+
+- Before a commit that changes the installer, a mod, the theme, the layout or a hook: `.claude/skills/verify/SKILL.md`
+  (throwaway install, `herdr-app check`, hooks against a fake `hc`, attempts to break it).
+- Who could attack and what we accept: `docs/SECURITY.md`. The repo is public: an unfixed gap never goes into a file here.
+- **Merging deploys nothing.** Everyone installs by hand with `node install.mjs`, so after `/review` and green CI
+  (`gate`) Claude merges without asking. Installing into the owner's live Herdr is a separate step: ask first.
+
+## Progi
+
+Contrast ≥ 4.5:1, text ≥ 12 px and zero personal data are rules 3 and 4 above, checked by the gate.
+
+| What | Threshold | How to measure | Today |
+|---|---|---|---|
+| Lowest contrast of a text token on a panel background | ≥ 4.5:1 (rule 3) | `node --test test/theme.test.mjs` (fails below 4.5) | 5.17:1, `dim` on `selected` (2027-01-02) |
+| Mods that load in the current Herdr | 4 of 4 | `verify`, section 1 | 4 of 4, Herdr 0.1.21 (2027-01-02) |
+| Herdr originals that changed since we cloned them | 0 (proposed) | `node scripts/upstream-diff.mjs` | 4 of 4, cloned from 0.1.16, Herdr 0.1.21 (2027-01-02) |
+| Time a hook adds to a session start or a statusline refresh | median ≤ 100 ms (proposed) | 20 runs of each hook with a temp `HOME` and a fake `hc` | label 26 ms, quota 23 ms (2027-01-02) |
+
 ## Specyfikacje (OpenSpec)
 
 `openspec-propose` → implementacja → `openspec-archive-change`. Specs rosną deltami wokół zmian,
