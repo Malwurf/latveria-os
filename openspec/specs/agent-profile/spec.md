@@ -1,7 +1,7 @@
 # agent-profile Specification
 
 ## Purpose
-Shows, for every agent in LatveriaOS's Agents list, which Claude profile it runs under and on which machine, so the
+Shows, for every agent in latveria-theme-herdr's Agents list, which Claude profile it runs under and on which machine, so the
 right agent can be picked without opening it, for local and remote agents alike.
 
 ## Requirements

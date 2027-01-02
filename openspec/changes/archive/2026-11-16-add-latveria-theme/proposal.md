@@ -2,7 +2,7 @@
 
 ## Why
 
-Herdr's default themes and most gallery layouts are hard to read (small, low-contrast text). LatveriaOS
+Herdr's default themes and most gallery layouts are hard to read (small, low-contrast text). latveria-theme-herdr
 needs a dark-green theme whose every text/background pair is readable, checked by a test rather than by eye,
 so later mods (Files, Agents, quota) can rely on its tokens.
 

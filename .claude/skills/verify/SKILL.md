@@ -1,9 +1,9 @@
 ---
 name: verify
-description: Install LatveriaOS into a throwaway folder, load its mods in Herdr's own checker, run the Claude Code hooks against a fake `hc`, and try to break the change. Use before committing anything that changes the installer, a mod, the theme, the layout or a hook, and when asked "does it work", "did you check it".
+description: Install latveria-theme-herdr into a throwaway folder, load its mods in Herdr's own checker, run the Claude Code hooks against a fake `hc`, and try to break the change. Use before committing anything that changes the installer, a mod, the theme, the layout or a hook, and when asked "does it work", "did you check it".
 ---
 
-# Verify LatveriaOS
+# Verify latveria-theme-herdr
 
 Nothing here changes the Herdr window you work in, `~/.config/latveria` or a real Claude profile: everything is written
 to a temp folder; only `upstream-diff` reads the installed Herdr. Run all blocks in one shell, from the repository root. Needs Herdr app, Node 24+ and `jq`.

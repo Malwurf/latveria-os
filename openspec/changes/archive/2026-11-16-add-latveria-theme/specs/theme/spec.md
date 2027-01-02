@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Gives LatveriaOS one readable dark-green color theme, with every text/background pair at WCAG AA contrast, and
+Gives latveria-theme-herdr one readable dark-green color theme, with every text/background pair at WCAG AA contrast, and
 a layout that applies it in Herdr.
 
 ## ADDED Requirements

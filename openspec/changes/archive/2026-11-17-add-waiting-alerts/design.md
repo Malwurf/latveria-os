@@ -1,6 +1,6 @@
 # Design
 
-Full design and spike results: `../GEM/.claude/designs/latveria-os-waiting.md` (17.11.2026).
+Full design and spike results: `../GEM/.claude/designs/latveria-theme-herdr-waiting.md` (17.11.2026).
 
 ## Context
 

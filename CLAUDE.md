@@ -1,4 +1,4 @@
-# LatveriaOS
+# latveria-theme-herdr
 
 Czytelny layout + mody do [Herdr app](https://herdr.dev) w ciemnozielonym klimacie: przy każdym
 agencie profil konta Claude i maszyna, panel plików z kolorowymi ikonami typów (Material Icon
@@ -80,6 +80,6 @@ kod i identyfikatory EN. Klony wbudowanych modów zapisują `cloned_from` (wersj
 
 ## Dokumentacja produktowa (wiki GEM)
 
-Hub: `../GEM/docs/projekty/latveria-os/00-przeglad.md` (roadmapa z etapami, dziennik decyzji) ·
-design: `../GEM/.claude/designs/latveria-os.md`. Istotne decyzje (stack, architektura, zakres,
+Hub: `../GEM/docs/projekty/latveria-theme-herdr/00-przeglad.md` (roadmapa z etapami, dziennik decyzji) ·
+design: `../GEM/.claude/designs/latveria-theme-herdr.md`. Istotne decyzje (stack, architektura, zakres,
 publikacja) → datowany wpis w „Dzienniku decyzji” huba.

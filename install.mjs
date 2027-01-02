@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copies the theme, layout and mods into Herdr's home and the hooks into LatveriaOS's state folder. Never overwrites silently: a file the person changed
+// Copies the theme, layout and mods into Herdr's home and the hooks into latveria-theme-herdr's state folder. Never overwrites silently: a file the person changed
 // since our last install is kept as <name>.bak-<ms> first. Nothing is deleted.
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";

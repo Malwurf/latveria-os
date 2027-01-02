@@ -1,6 +1,6 @@
 # Design
 
-Full design, spikes and alternatives: `../GEM/.claude/designs/latveria-os-handoff.md` (17.11.2026).
+Full design, spikes and alternatives: `../GEM/.claude/designs/latveria-theme-herdr-handoff.md` (17.11.2026).
 
 ## Context
 

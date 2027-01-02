@@ -1,10 +1,10 @@
-# LatveriaOS
+# latveria-theme-herdr
 
 A readable, dark-green layout and mods for [Herdr app](https://herdr.dev): every agent shows its
 Claude profile and machine, the Files panel gets colored file-type icons, and the status bar
 shows 5h/7d usage limits per profile across machines.
 
-![LatveriaOS](preview.png)
+![latveria-theme-herdr](preview.png)
 
 *Independent fan tribute, not affiliated with Marvel.*
 
@@ -146,8 +146,8 @@ shows terminal-notifier's icon (macOS lets no app change another's notification 
 Requires Herdr app 0.1.16+ and Node.js 24+.
 
 ```sh
-git clone <this repository's URL> latveria-os
-cd latveria-os
+git clone <this repository's URL> latveria-theme-herdr
+cd latveria-theme-herdr
 node install.mjs --dry-run   # shows what would change, writes nothing
 node install.mjs
 herdr-app do layout.switch '{"name":"latveria"}'
