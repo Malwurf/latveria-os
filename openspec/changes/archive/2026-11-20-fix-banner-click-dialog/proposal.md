@@ -2,7 +2,7 @@
 
 ## Why
 
-Every click on a LatveriaOS banner shows a macOS dialog: “The application ‘terminal-notifier’ is not open anymore.”
+Every click on a latveria-theme-herdr banner shows a macOS dialog: “The application ‘terminal-notifier’ is not open anymore.”
 System log (20.11.2026, 11:11:21): a click on the banner body makes macOS bring `terminal-notifier` forward
 (`usernoted`: “Bringing app … front for response”); in waiting mode (`-action … -timeout`) the program prints the
 answer and exits at once, so the activation hits a dead process (`procNotFound`, -600) and CoreServicesUIAgent shows

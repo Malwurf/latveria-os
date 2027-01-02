@@ -1,4 +1,4 @@
-# Security of LatveriaOS
+# Security of latveria-theme-herdr
 
 One page: who can hurt whom, and with what. The rules behind it, each with its test, are in `CLAUDE.md`.
 

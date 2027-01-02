@@ -1,11 +1,11 @@
-# LatveriaOS
+# latveria-theme-herdr
 
 A readable, dark-green Herdr layout for people who run Claude Code on several accounts and machines. Every agent in
 the sidebar says which Claude profile it runs under and on which machine, the Files panel has full-color file-type
 icons, and the status bar shows the 5-hour and 7-day usage limits of every profile, from every machine. Every
 text/background pair is at least 4.5:1 and no text is smaller than 12 px.
 
-![LatveriaOS](preview.png)
+![latveria-theme-herdr](preview.png)
 
 ## What you see
 

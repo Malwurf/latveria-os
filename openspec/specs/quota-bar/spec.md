@@ -1,7 +1,7 @@
 # quota-bar Specification
 
 ## Purpose
-Shows in LatveriaOS's status bar how much of each Claude profile's 5-hour and 7-day limits is used, from every
+Shows in latveria-theme-herdr's status bar how much of each Claude profile's 5-hour and 7-day limits is used, from every
 machine, using only the snapshots the profile's own statusline writes: no Keychain, no network.
 
 ## Requirements

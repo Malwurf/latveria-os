@@ -1,6 +1,6 @@
 # „Czeka na Ciebie” — Dock, klikalny licznik, dymki macOS
 
-Design: `../GEM/.claude/designs/latveria-os-waiting.md` · OpenSpec: `openspec/changes/add-waiting-alerts/`
+Design: `../GEM/.claude/designs/latveria-theme-herdr-waiting.md` · OpenSpec: `openspec/changes/add-waiting-alerts/`
 (proposal, spec `waiting-alerts`, design.md, tasks.md). Gałąź: `feat/waiting-alerts` w zwykłym checkoutcie.
 
 ## Ustalenia, które kształtują plan (17.11)
@@ -263,7 +263,7 @@ odmowa nie wygląda jak klik). Zrzut paska lokalnie (nie do repo).
 ### C3: archiwum OpenSpec, PR, review, land
 `openspec archive add-waiting-alerts` → `openspec/specs/waiting-alerts/spec.md`; `openspec validate --specs --strict`.
 PR (sekcja „Czeka na Ciebie”: `terminal-notifier` jako opcjonalna zależność MIT), `/review` (≤ 2 fale), `pr_land.py`.
-GEM: wpis w dzienniku huba, poprawka §5/§7 designu `latveria-os-waiting.md` (przekazanie przez pasek), karta VVD #421.
+GEM: wpis w dzienniku huba, poprawka §5/§7 designu `latveria-theme-herdr-waiting.md` (przekazanie przez pasek), karta VVD #421.
 
 ## Zależności
 

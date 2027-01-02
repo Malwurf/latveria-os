@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Makes files and folders in LatveriaOS's Files panel recognisable at a glance by their type icon, with text sizes
+Makes files and folders in latveria-theme-herdr's Files panel recognisable at a glance by their type icon, with text sizes
 that meet the project's readability rule, for local and remote folders alike.
 
 ## ADDED Requirements

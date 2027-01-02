@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Projekt: LatveriaOS — layout + mody do Herdr app (desktop, herdr-app 0.1.16 / herdr-core 0.1.21): motyw ciemnozielony,
+  Projekt: latveria-theme-herdr — layout + mody do Herdr app (desktop, herdr-app 0.1.16 / herdr-core 0.1.21): motyw ciemnozielony,
   panel Files z ikonami Material Icon Theme, lista agentów z profilem konta Claude i maszyną, limity 5h/7d per profil z wielu maszyn.
   Stack: JavaScript ESM bez builda; mody = mods/<name>/main.js na gpui-kit (typy: ~/.config/herdr-app/herdr.d.ts, gpui-kit.d.ts).
   Testy: node --test na atrapach herdr/gpui-kit (test/fake/), skanery reguł (kontrast motywu, zakazane wywołania, prywatność).
@@ -11,8 +11,8 @@ context: |
   brak danych -> "?" zamiast błędu.
   Izolacja danych: pominięta świadomie — jeden użytkownik; dane (etykiety terminali, zrzuty limitów) krążą tylko między
   jego maszynami przez herdr-core/SSH, nic nie wychodzi do sieci.
-  Roadmapa z etapami (MVP / Później / Po MVP / Nigdy): ../GEM/docs/projekty/latveria-os/00-przeglad.md.
-  Konwencje: conventional commits, gałęzie feat/*, PR do main; docs PL, kod EN. Design: ../GEM/.claude/designs/latveria-os.md.
+  Roadmapa z etapami (MVP / Później / Po MVP / Nigdy): ../GEM/docs/projekty/latveria-theme-herdr/00-przeglad.md.
+  Konwencje: conventional commits, gałęzie feat/*, PR do main; docs PL, kod EN. Design: ../GEM/.claude/designs/latveria-theme-herdr.md.
 
 # Project context (optional)
 # This is shown to AI when creating artifacts.

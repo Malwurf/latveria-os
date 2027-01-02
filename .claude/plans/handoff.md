@@ -1,8 +1,8 @@
 # Plan: hand off a conversation to another account
 
-- **Design:** `../GEM/.claude/designs/latveria-os-handoff.md` (17.11.2026)
+- **Design:** `../GEM/.claude/designs/latveria-theme-herdr-handoff.md` (17.11.2026)
 - **OpenSpec:** `openspec/changes/add-account-handoff/` (full: `agent-profile` modified, `account-handoff` new)
-- **Branch:** `feat/account-handoff` (checkout in `~/Projects/latveria-os`, no worktree)
+- **Branch:** `feat/account-handoff` (checkout in `~/Projects/latveria-theme-herdr`, no worktree)
 - **Gate:** `npm run lint` · `npm test` · `npm run privacy`
 - **Baseline:** 274 tests, all green (`main` b8295e5)
 

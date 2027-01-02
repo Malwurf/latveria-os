@@ -3,7 +3,7 @@
 ## Why
 
 Herdr's Files panel draws two grey icons (folder, file) and ignores the extension, so `.md`, `.png`, `.log` and
-`package.json` look the same at a glance; its text is 11–13 px. LatveriaOS wants files recognisable by their icon
+`package.json` look the same at a glance; its text is 11–13 px. latveria-theme-herdr wants files recognisable by their icon
 and text that meets its readability rule.
 
 ## What Changes
